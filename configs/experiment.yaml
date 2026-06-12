@@ -1,0 +1,150 @@
+scenario: "VizdoomDefendCenter-v0"
+img_size: 84
+frame_stack: 4
+frame_skip: 4
+n_seeds: 3
+total_timesteps: 1000000
+n_eval_episodes: 50
+eval_freq: 10000
+results_dir: "results"
+active_agents: "all"     # set e.g. ["ppo_cnn"] to tune+train one agent
+execution:
+  max_parallel_agents: 3
+  fail_fast: false
+  restart: false
+evaluation:
+  model_variant: "best"   # "best" (EvalCallback checkpoint) or "final"
+  seed_offset: 1000       # match train-time EvalCallback seed convention
+  record_video: false     # whether to record evaluation videos
+optuna:
+  enabled: true
+  n_trials: 5
+  direction: "maximize"
+  study_name: "vizdoom_default_study"
+  storage: null
+  target_agents: "all"   # "all" or explicit list, e.g. ["ppo_cnn", "recurrent_ppo"]
+  target_seed: 0
+  total_timesteps: 20000
+  n_eval_episodes: 10
+  search_space:
+    learning_rate: [0.00001, 0.001, "log"]
+    gamma: [0.95, 0.999]
+    n_steps: [256, 2048]
+    ent_coef: [0.000001, 0.01, "log"]
+
+experiment_selector:
+  enabled: false
+  backend: "transformers"
+  model: "google/gemma-2-2b-it"
+  max_new_tokens: 96
+  temperature: 0.0
+  max_history_items: 25
+  random_seed: 42
+  min_bootstrap_per_agent: 1
+
+agents:
+  ppo_cnn:
+    algorithm: PPO
+    policy: CnnPolicy
+    learning_rate: 0.00025
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+    ent_coef: 0.005
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+
+  recurrent_ppo:
+    algorithm: RecurrentPPO
+    policy: CnnLstmPolicy
+    learning_rate: 0.00025
+    n_steps: 512
+    batch_size: 128
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+    ent_coef: 0.005
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+
+  ppo_transformer:
+    algorithm: PPO
+    policy: CnnPolicy
+    learning_rate: 0.0001
+    n_steps: 2048
+    batch_size: 64
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+    ent_coef: 0.005
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+    transformer:
+      num_heads: 4
+      num_layers: 2
+      features_dim: 512
+
+  dqn_cnn:
+    algorithm: DQN
+    policy: CnnPolicy
+    learning_rate: 0.0001
+    buffer_size: 50000
+    learning_starts: 10000
+    batch_size: 32
+    tau: 1.0
+    gamma: 0.99
+    train_freq: 4
+    gradient_steps: 1
+    target_update_interval: 1000
+    exploration_fraction: 0.1
+    exploration_final_eps: 0.05
+
+  a2c_cnn:
+    algorithm: A2C
+    policy: CnnPolicy
+    learning_rate: 0.0007
+    n_steps: 5
+    gamma: 0.99
+    gae_lambda: 1.0
+    ent_coef: 0.0
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+
+  dqn_transformer:
+    algorithm: DQN
+    policy: CnnPolicy
+    learning_rate: 0.0001
+    buffer_size: 50000
+    learning_starts: 10000
+    batch_size: 32
+    tau: 1.0
+    gamma: 0.99
+    train_freq: 4
+    gradient_steps: 1
+    target_update_interval: 1000
+    exploration_fraction: 0.1
+    exploration_final_eps: 0.05
+    transformer:
+      num_heads: 4
+      num_layers: 2
+      features_dim: 512
+
+  a2c_transformer:
+    algorithm: A2C
+    policy: CnnPolicy
+    learning_rate: 0.0007
+    n_steps: 5
+    gamma: 0.99
+    gae_lambda: 1.0
+    ent_coef: 0.0
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+    transformer:
+      num_heads: 4
+      num_layers: 2
+      features_dim: 512
